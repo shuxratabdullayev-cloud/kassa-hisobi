@@ -1,4 +1,4 @@
-/* Base Styles */
+/* Copying previous styles but adding badges and small tweaks */
 :root {
     --primary-color: #2563eb;
     --success-color: #16a34a;
@@ -7,7 +7,6 @@
     --border-color: #e5e7eb;
     --bg-color: #f3f4f6;
     --paper-width: 210mm;
-    /* A4 width */
 }
 
 * {
@@ -18,18 +17,15 @@
 
 body {
     font-family: 'Inter', sans-serif;
+    background: var(--bg-color);
     color: var(--text-color);
-    background-color: var(--bg-color);
-    line-height: 1.5;
 }
 
-/* Layout */
 .app-container {
     display: flex;
     min-height: 100vh;
 }
 
-/* Sidebar */
 .sidebar {
     width: 250px;
     background: white;
@@ -37,16 +33,17 @@ body {
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1rem;
 }
 
 .logo {
     font-size: 1.25rem;
-    font-weight: 700;
+    fontWeight: 700;
     color: var(--primary-color);
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    margin-bottom: 1rem;
 }
 
 .nav-btn {
@@ -58,20 +55,19 @@ body {
     border-radius: 0.5rem;
     cursor: pointer;
     font-weight: 500;
-    color: var(--text-color);
-    transition: all 0.2s;
+    transition: 0.2s;
 }
 
 .nav-btn:hover {
-    background-color: #f8fafc;
+    background: #f8fafc;
 }
 
 .nav-btn.active {
-    background-color: #eff6ff;
+    background: #eff6ff;
     color: var(--primary-color);
+    font-weight: 600;
 }
 
-/* Main Content */
 .main-content {
     flex: 1;
     padding: 2rem;
@@ -81,21 +77,50 @@ body {
 .header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
     margin-bottom: 2rem;
 }
 
 .btn-primary {
-    background-color: var(--primary-color);
+    background: var(--primary-color);
     color: white;
+    border: none;
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
-    border: none;
     cursor: pointer;
-    font-weight: 500;
 }
 
-/* Paper Form Styles (Designed looking like a real paper) */
+.btn-success {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-clear {
+    background: white;
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 0.25rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-danger {
+    background: var(--danger-color);
+    color: white;
+}
+
+/* Paper */
 .order-paper {
     background: white;
     width: 100%;
@@ -109,14 +134,9 @@ body {
 .paper-header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 2rem;
     border-bottom: 2px solid #000;
     padding-bottom: 10px;
-}
-
-.organization-info {
-    font-weight: 600;
-    width: 60%;
+    margin-bottom: 2rem;
 }
 
 .form-code {
@@ -129,22 +149,11 @@ body {
     margin-bottom: 2rem;
 }
 
-.order-title h2 {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-}
-
 .input-transparent {
     border: none;
-    background: transparent;
-    font-family: inherit;
-    color: inherit;
-    width: 100%;
-}
-
-.input-transparent.large {
     font-size: 1.1rem;
     font-weight: 700;
+    width: 100%;
 }
 
 .input-inline {
@@ -152,14 +161,12 @@ body {
     border-bottom: 1px solid #000;
     text-align: center;
     font-weight: 700;
-    font-size: inherit;
 }
 
 .input-line {
     border: none;
     border-bottom: 1px solid #999;
     width: 100%;
-    padding: 2px 0;
     background: transparent;
 }
 
@@ -185,23 +192,21 @@ body {
 }
 
 .accounting-table th {
-    background-color: #f3f4f6;
-    font-weight: 600;
+    background: #f3f4f6;
 }
 
 .account-input {
     width: 100%;
     border: 1px solid transparent;
     padding: 4px;
-    font-size: 0.9rem;
+    text-align: center;
 }
 
 .account-input:focus {
-    border-color: var(--primary-color);
-    outline: none;
+    outline: 1px solid var(--primary-color);
 }
 
-/* Form Layout */
+/* Details */
 .details-section {
     display: flex;
     flex-direction: column;
@@ -220,15 +225,15 @@ body {
     font-weight: 500;
 }
 
-/* Signatures */
+/* Seals */
 .signatures {
     display: flex;
     justify-content: space-between;
-    margin-top: 3rem;
+    margin-top: 2rem;
 }
 
 .signature-block {
-    width: 40%;
+    width: 45%;
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -239,12 +244,14 @@ body {
     border-bottom: 1px solid #000;
 }
 
-/* Cut Line */
+.mt-20 {
+    margin-top: 20px;
+}
+
 .cut-line {
     margin: 3rem 0;
     border-top: 2px dashed #000;
     text-align: center;
-    position: relative;
     height: 1px;
 }
 
@@ -253,79 +260,44 @@ body {
     padding: 0 10px;
     position: relative;
     top: -12px;
-    font-size: 0.8rem;
     color: #666;
+    font-size: 0.8rem;
 }
 
-/* Receipt Part */
 .receipt-part {
     margin-top: 2rem;
 }
 
 .stamp-place {
-    width: 100px;
-    height: 100px;
+    width: 80px;
+    height: 80px;
     border: 2px solid #ccc;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #ccc;
-    font-weight: 700;
-    margin-top: 20px;
+    margin-top: 10px;
     transform: rotate(-15deg);
-}
-
-.mt-20 {
-    margin-top: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
 }
 
 .text-center {
     text-align: center;
 }
 
-/* Actions */
-.form-actions {
-    margin-top: 2rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color);
-}
-
-.btn-success {
-    background-color: var(--success-color);
-    color: white;
-    padding: 0.75rem 2rem;
-    border-radius: 0.5rem;
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.btn-clear {
-    background-color: white;
-    border: 1px solid var(--border-color);
-    padding: 0.75rem 2rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-}
-
-/* History Table */
+/* History */
 .history-table {
     width: 100%;
     border-collapse: collapse;
     background: white;
-    border-radius: 0.5rem;
-    overflow: hidden;
 }
 
 .history-table th {
-    background-color: #f8fafc;
-    text-align: left;
+    background: #f8fafc;
     padding: 1rem;
-    font-weight: 600;
+    text-align: left;
 }
 
 .history-table td {
@@ -333,15 +305,38 @@ body {
     border-top: 1px solid var(--border-color);
 }
 
-/* Print Styles */
-@media print {
-    .no-print {
-        display: none !important;
-    }
+.badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
 
-    body {
-        background: white;
-        font-size: 12pt;
+.badge.kirim {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.chiqim {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+@media print {
+
+    .no-print,
+    .sidebar {
+        display: none !important;
     }
 
     .app-container {
@@ -350,25 +345,17 @@ body {
 
     .main-content {
         padding: 0;
-        overflow: visible;
     }
 
     .order-paper {
-        box-shadow: none;
         border: none;
+        box-shadow: none;
         padding: 0;
         max-width: none;
     }
 
-    input,
-    textarea {
-        border: none !important;
-        background: transparent !important;
-    }
-
-    /* Show borders for table in print */
-    .accounting-table th,
-    .accounting-table td {
-        border: 1px solid #000 !important;
+    .input-line,
+    .input-inline {
+        border-bottom: 1px solid #000 !important;
     }
 }

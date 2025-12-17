@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kassa Kirim Orderi (KO-1)</title>
+    <title>Kassa Ta'lim Tizimi</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -14,29 +14,31 @@
         <!-- Sidebar / Navigation -->
         <aside class="sidebar no-print">
             <div class="logo">
-                💰 <span>Kassa Tizimi</span>
+                💰 <span>Kassa Ta'lim</span>
             </div>
             <nav>
-                <button class="nav-btn active" onclick="app.showNewOrder()">➕ Yangi Order</button>
-                <button class="nav-btn" onclick="app.showHistory()">📜 Tarix</button>
+                <button class="nav-btn active" onclick="app.switchTab('kirim')">➕ Kirim Orderi (KO-1)</button>
+                <button class="nav-btn" onclick="app.switchTab('chiqim')">➖ Chiqim Orderi (KO-2)</button>
+                <button class="nav-btn" onclick="app.switchTab('history')">📜 Hujjatlar Tarixi</button>
             </nav>
         </aside>
 
         <!-- Main Content -->
         <main class="main-content">
-            <!-- New Order Section -->
-            <section id="newOrderSection">
+
+            <!-- KIRIM ORDERI (KO-1) -->
+            <section id="kirimSection">
                 <div class="header no-print">
-                    <h1>Kassa Tizimi (KO-1)</h1>
+                    <h1>Kirim Kassa Orderi (KO-1)</h1>
                     <button class="btn-primary" onclick="window.print()">🖨️ Chop etish</button>
                 </div>
 
-                <form id="orderForm" class="order-paper">
-                    <!-- Header of the Paper -->
+                <form id="kirimForm" class="order-paper">
+                    <!-- Header -->
                     <div class="paper-header">
                         <div class="organization-info">
-                            <input type="text" id="organizationName" placeholder="Tashkilot nomi"
-                                value="MChJ &quot;EXAMPLE TRADE&quot;" class="input-transparent large">
+                            <input type="text" class="input-transparent large" placeholder="Tashkilot nomi"
+                                value="MChJ &quot;EXAMPLE TRADE&quot;">
                         </div>
                         <div class="form-code">
                             Shakl KO-1<br>
@@ -45,14 +47,14 @@
                     </div>
 
                     <div class="order-title">
-                        <h2>KASSA KIRIM ORDERI № <input type="text" id="orderNumber" class="input-inline"
+                        <h2>KIRIM KASSA ORDERI № <input type="text" id="kirimNum" class="input-inline"
                                 style="width: 80px;" required></h2>
                         <div class="date-row">
-                            <input type="date" id="orderDate" required>
+                            <input type="date" id="kirimDate" required>
                         </div>
                     </div>
 
-                    <!-- Debit / Credit Table -->
+                    <!-- Table -->
                     <table class="accounting-table">
                         <thead>
                             <tr>
@@ -65,24 +67,19 @@
                         <tbody>
                             <tr>
                                 <td>
-                                    <div class="searchable-select">
-                                        <input type="text" id="debitInput" placeholder="Qidirish... (5010)"
-                                            list="debitList" autocomplete="off" class="account-input">
-                                        <datalist id="debitList"></datalist>
-                                    </div>
+                                    <!-- Kirimda Debit odatda 5010 -->
+                                    <input type="text" id="kirimDebit" class="account-input" list="debitAccountList"
+                                        placeholder="5010">
                                 </td>
                                 <td>
-                                    <div class="searchable-select">
-                                        <input type="text" id="creditInput" placeholder="Qidirish..." list="creditList"
-                                            autocomplete="off" class="account-input">
-                                        <datalist id="creditList"></datalist>
-                                    </div>
+                                    <input type="text" id="kirimCredit" class="account-input" list="creditAccountList"
+                                        placeholder="Tanlang...">
                                 </td>
                                 <td>
-                                    <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+                                    <input type="number" id="kirimAmount" placeholder="0.00" step="0.01" required>
                                 </td>
                                 <td>
-                                    <input type="text" id="targetCode" placeholder="---">
+                                    <input type="text" id="kirimTarget" placeholder="---">
                                 </td>
                             </tr>
                         </tbody>
@@ -92,22 +89,19 @@
                     <div class="details-section">
                         <div class="form-row">
                             <label>Kimdan qabul qilindi:</label>
-                            <input type="text" id="receivedFrom" class="input-line" required>
+                            <input type="text" id="kirimFrom" class="input-line" required>
                         </div>
-
                         <div class="form-row">
                             <label>Asos:</label>
-                            <input type="text" id="basis" class="input-line" required>
+                            <input type="text" id="kirimBasis" class="input-line" required>
                         </div>
-
                         <div class="form-row">
                             <label>Summa (so'z bilan):</label>
-                            <input type="text" id="amountInWords" class="input-line" readonly>
+                            <input type="text" id="kirimAmountWords" class="input-line" readonly>
                         </div>
-
                         <div class="form-row">
                             <label>Ilova:</label>
-                            <input type="text" id="attachment" class="input-line">
+                            <input type="text" id="kirimAttachment" class="input-line">
                         </div>
                     </div>
 
@@ -123,66 +117,161 @@
                         </div>
                     </div>
 
-                    <!-- Receipt Part (Kvitansiya) - Perforated Line -->
-                    <div class="cut-line">
-                        <span>✂️ Qirqish chizig'i ✂️</span>
-                    </div>
+                    <!-- Cut Line -->
+                    <div class="cut-line"><span>✂️ Qirqish chizig'i ✂️</span></div>
 
+                    <!-- Receipt -->
                     <div class="receipt-part">
                         <h3 class="text-center">Kvitansiya</h3>
-                        <p class="text-center">Kassa kirim orderiga № <span id="receiptOrderNum">___</span></p>
-                        <p class="text-center"><span id="receiptDate">___</span> y.</p>
-
+                        <p class="text-center">Kirim kassa orderiga № <span id="r_img_num">___</span></p>
+                        <p class="text-center"><span id="r_img_date">___</span> y.</p>
                         <div class="details-section">
-                            <div class="form-row">
-                                <label>Kimdan qabul qilindi:</label>
-                                <span id="receiptReceivedFrom" class="static-line"></span>
+                            <div class="form-row"><label>Kimdan:</label><span id="r_img_from"
+                                    class="static-line"></span></div>
+                            <div class="form-row"><label>Asos:</label><span id="r_img_basis" class="static-line"></span>
                             </div>
-                            <div class="form-row">
-                                <label>Asos:</label>
-                                <span id="receiptBasis" class="static-line"></span>
-                            </div>
-                            <div class="form-row">
-                                <label>Summa (so'z bilan):</label>
-                                <span id="receiptAmountWords" class="static-line"></span>
-                            </div>
+                            <div class="form-row"><label>Summa:</label><span id="r_img_words"
+                                    class="static-line"></span></div>
                         </div>
-
                         <div class="signatures mt-20">
-                            <div class="signature-block">
-                                <span>Bosh buxgalter:</span>
+                            <div class="signature-block"><span>Bosh buxgalter:</span>
                                 <div class="sign-line"></div>
                             </div>
-                            <div class="signature-block">
-                                <span>Kassir:</span>
+                            <div class="signature-block"><span>Kassir:</span>
                                 <div class="sign-line"></div>
                             </div>
                         </div>
-                        <div class="stamp-place">
-                            M.O'.
-                        </div>
+                        <div class="stamp-place">M.O'.</div>
                     </div>
 
-                    <!-- Actions -->
                     <div class="form-actions no-print">
-                        <button type="button" class="btn-clear" onclick="app.clearForm()">Tozalash</button>
+                        <button type="button" class="btn-clear" onclick="app.clearForm('kirim')">Tozalash</button>
                         <button type="submit" class="btn-success">💾 Saqlash</button>
                     </div>
                 </form>
             </section>
 
-            <!-- History Section -->
+            <!-- CHIQIM ORDERI (KO-2) -->
+            <section id="chiqimSection" style="display: none;">
+                <div class="header no-print">
+                    <h1>Chiqim Kassa Orderi (KO-2)</h1>
+                    <button class="btn-primary" onclick="window.print()">🖨️ Chop etish</button>
+                </div>
+
+                <form id="chiqimForm" class="order-paper">
+                    <!-- Header -->
+                    <div class="paper-header">
+                        <div class="organization-info">
+                            <input type="text" class="input-transparent large" placeholder="Tashkilot nomi"
+                                value="MChJ &quot;EXAMPLE TRADE&quot;">
+                        </div>
+                        <div class="form-code">
+                            Shakl KO-2<br>
+                            OKUD kodi: 0310002
+                        </div>
+                    </div>
+
+                    <div class="order-title">
+                        <h2>CHIQIM KASSA ORDERI № <input type="text" id="chiqimNum" class="input-inline"
+                                style="width: 80px;" required></h2>
+                        <div class="date-row">
+                            <input type="date" id="chiqimDate" required>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <table class="accounting-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Debit<br>(Schyot №)</th>
+                                <th rowspan="2">Kredit<br>(Schyot №)</th>
+                                <th rowspan="2">Summa<br>(so'm)</th>
+                                <th rowspan="2">Maqsad kodi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <input type="text" id="chiqimDebit" class="account-input" list="debitAccountList"
+                                        placeholder="Tanlang...">
+                                </td>
+                                <td>
+                                    <!-- Chiqimda Kredit odatda 5010 -->
+                                    <input type="text" id="chiqimCredit" class="account-input" list="creditAccountList"
+                                        placeholder="5010">
+                                </td>
+                                <td>
+                                    <input type="number" id="chiqimAmount" placeholder="0.00" step="0.01" required>
+                                </td>
+                                <td>
+                                    <input type="text" id="chiqimTarget" placeholder="---">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Details -->
+                    <div class="details-section">
+                        <div class="form-row">
+                            <label>Kimga berildi:</label>
+                            <input type="text" id="chiqimTo" class="input-line" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Asos:</label>
+                            <input type="text" id="chiqimBasis" class="input-line" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Summa (so'z bilan):</label>
+                            <input type="text" id="chiqimAmountWords" class="input-line" readonly>
+                        </div>
+                        <div class="form-row">
+                            <label>Ilova:</label>
+                            <input type="text" id="chiqimAttachment" class="input-line">
+                        </div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div class="signatures">
+                        <div class="signature-block">
+                            <span>Rahbar:</span>
+                            <div class="sign-line"></div>
+                        </div>
+                        <div class="signature-block">
+                            <span>Bosh buxgalter:</span>
+                            <div class="sign-line"></div>
+                        </div>
+                    </div>
+                    <div class="signatures mt-20">
+                        <div class="signature-block">
+                            <span>Kassir:</span>
+                            <div class="sign-line"></div>
+                        </div>
+                        <div class="signature-block">
+                            <span>Oldim:</span>
+                            <div class="sign-line"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions no-print">
+                        <button type="button" class="btn-clear" onclick="app.clearForm('chiqim')">Tozalash</button>
+                        <button type="submit" class="btn-success">💾 Saqlash</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- HISTORY -->
             <section id="historySection" style="display: none;">
                 <div class="header">
-                    <h1>Orderlar Tarixi</h1>
+                    <h1>Hujjatlar Tarixi</h1>
                 </div>
                 <div class="table-responsive">
                     <table class="history-table">
                         <thead>
                             <tr>
+                                <th>Turi</th>
                                 <th>№</th>
                                 <th>Sana</th>
-                                <th>Kimdan</th>
+                                <th>Kimdan/Kimga</th>
                                 <th>Debit</th>
                                 <th>Kredit</th>
                                 <th>Summa</th>
@@ -193,10 +282,13 @@
                     </table>
                 </div>
             </section>
+
         </main>
     </div>
 
-    <!-- Accounts Data -->
+    <datalist id="debitAccountList"></datalist>
+    <datalist id="creditAccountList"></datalist>
+
     <script src="accounts.js"></script>
     <script src="script.js"></script>
 </body>

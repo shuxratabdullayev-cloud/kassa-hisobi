@@ -1,195 +1,180 @@
-// Tizim obyekti
 const app = {
-    // Holat
     orders: [],
 
-    // Boshlash
     init() {
         this.loadOrders();
         this.populateDatalists();
         this.setupEventListeners();
 
-        // Default values
-        document.getElementById('orderDate').valueAsDate = new Date();
-        document.getElementById('orderNumber').value = this.getNextOrderNumber();
-        document.getElementById('debitInput').value = '5010'; // Default Kassa
+        // Default init
+        this.setDefaults('kirim');
+        this.setDefaults('chiqim');
     },
 
-    // Schyotlarni yuklash (datalist)
+    setDefaults(type) {
+        const dateInput = document.getElementById(type + 'Date');
+        if (dateInput) dateInput.valueAsDate = new Date();
+
+        const numInput = document.getElementById(type + 'Num');
+        if (numInput) numInput.value = this.getNextOrderNumber(type);
+
+        // Auto-fill defaults based on user request rules
+        if (type === 'kirim') {
+            document.getElementById('kirimDebit').value = '5010';
+        } else {
+            document.getElementById('chiqimCredit').value = '5010';
+        }
+    },
+
     populateDatalists() {
         if (typeof chartOfAccounts === 'undefined') return;
 
-        const createOptions = () => chartOfAccounts.map(acc =>
+        const options = chartOfAccounts.map(acc =>
             `<option value="${acc.code}">${acc.code} - ${acc.name}</option>`
         ).join('');
 
-        const options = createOptions();
-
-        document.getElementById('debitList').innerHTML = options;
-        document.getElementById('creditList').innerHTML = options;
+        // Uses the same list for both fields, but user knows 
+        // to put 5010 in Debit for Receipt, and 5010 in Credit for Payment
+        document.getElementById('debitAccountList').innerHTML = options;
+        document.getElementById('creditAccountList').innerHTML = options;
     },
 
-    // Event Listenerlar
     setupEventListeners() {
-        // Summani so'z bilan yozish
-        document.getElementById('amount').addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            if (!isNaN(val)) {
-                document.getElementById('amountInWords').value = this.convertNumberToWords(val);
-                this.updateReceiptPreview();
-            }
+        // Amount to Words Converter & Receipt Sync
+        ['kirim', 'chiqim'].forEach(type => {
+            document.getElementById(type + 'Amount').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                if (!isNaN(val)) {
+                    document.getElementById(type + 'AmountWords').value = this.convertNumberToWords(val);
+                }
+                if (type === 'kirim') this.updateReceiptPreview();
+            });
+
+            document.getElementById(type + 'Form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.saveOrder(type);
+            });
         });
 
-        // Formani kvitansiyaga ko'chirish
-        const syncFields = ['orderNumber', 'orderDate', 'receivedFrom', 'basis'];
-        syncFields.forEach(id => {
+        // Receipt Sync only for Kirim
+        const kirimFields = ['kirimNum', 'kirimDate', 'kirimFrom', 'kirimBasis'];
+        kirimFields.forEach(id => {
             document.getElementById(id).addEventListener('input', () => this.updateReceiptPreview());
         });
+    },
 
-        // Form submit
-        document.getElementById('orderForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.saveOrder();
+    updateReceiptPreview() {
+        // Only KO-1 has a receipt part on the same page
+        document.getElementById('r_img_num').textContent = document.getElementById('kirimNum').value;
+        const d = document.getElementById('kirimDate').value;
+        document.getElementById('r_img_date').textContent = d ? new Date(d).toLocaleDateString('uz-UZ') : '___';
+        document.getElementById('r_img_from').textContent = document.getElementById('kirimFrom').value;
+        document.getElementById('r_img_basis').textContent = document.getElementById('kirimBasis').value;
+        document.getElementById('r_img_words').textContent = document.getElementById('kirimAmountWords').value;
+    },
+
+    switchTab(tabName) {
+        document.getElementById('kirimSection').style.display = 'none';
+        document.getElementById('chiqimSection').style.display = 'none';
+        document.getElementById('historySection').style.display = 'none';
+
+        if (tabName === 'kirim') document.getElementById('kirimSection').style.display = 'block';
+        if (tabName === 'chiqim') document.getElementById('chiqimSection').style.display = 'block';
+        if (tabName === 'history') {
+            document.getElementById('historySection').style.display = 'block';
+            this.renderHistory();
+        }
+
+        // Update Nav Class
+        const buttons = document.querySelectorAll('.nav-btn');
+        buttons.forEach((btn, i) => {
+            btn.classList.remove('active');
+            if (
+                (tabName === 'kirim' && i === 0) ||
+                (tabName === 'chiqim' && i === 1) ||
+                (tabName === 'history' && i === 2)
+            ) {
+                btn.classList.add('active');
+            }
         });
     },
 
-    // Kvitansiyani yangilash
-    updateReceiptPreview() {
-        document.getElementById('receiptOrderNum').textContent = document.getElementById('orderNumber').value;
-        const dateVal = document.getElementById('orderDate').value;
-        document.getElementById('receiptDate').textContent = dateVal ? new Date(dateVal).toLocaleDateString('uz-UZ') : '___';
-        document.getElementById('receiptReceivedFrom').textContent = document.getElementById('receivedFrom').value;
-        document.getElementById('receiptBasis').textContent = document.getElementById('basis').value;
-        document.getElementById('receiptAmountWords').textContent = document.getElementById('amountInWords').value;
-    },
-
-    // Orderni saqlash
-    saveOrder() {
+    saveOrder(type) {
         const order = {
             id: Date.now(),
-            number: document.getElementById('orderNumber').value,
-            date: document.getElementById('orderDate').value,
-            organization: document.getElementById('organizationName').value,
-            debit: document.getElementById('debitInput').value,
-            credit: document.getElementById('creditInput').value,
-            amount: document.getElementById('amount').value,
-            targetCode: document.getElementById('targetCode').value,
-            receivedFrom: document.getElementById('receivedFrom').value,
-            basis: document.getElementById('basis').value,
-            attachment: document.getElementById('attachment').value
+            type: type, // 'kirim' or 'chiqim'
+            number: document.getElementById(type + 'Num').value,
+            date: document.getElementById(type + 'Date').value,
+            debit: document.getElementById(type + 'Debit').value,
+            credit: document.getElementById(type + 'Credit').value,
+            amount: document.getElementById(type + 'Amount').value,
+            target: document.getElementById(type + 'Target').value,
+            person: type === 'kirim' ? document.getElementById('kirimFrom').value : document.getElementById('chiqimTo').value,
+            basis: document.getElementById(type + 'Basis').value,
+            attachment: document.getElementById(type + 'Attachment').value
         };
 
         this.orders.push(order);
         this.saveToStorage();
-        alert('Order muvaffaqiyatli saqlandi!');
+        alert('Hujjat saqlandi!');
 
-        // Yangi orderga o'tish
-        this.clearForm();
-        document.getElementById('orderNumber').value = this.getNextOrderNumber();
-        this.showHistory(); // Tarixni yangilash uchun
-        this.showNewOrder(); // Qaytish
+        this.clearForm(type);
+        this.setDefaults(type);
     },
 
-    // LocalStorage
     saveToStorage() {
-        localStorage.setItem('ko1_orders', JSON.stringify(this.orders));
+        localStorage.setItem('kassa_edu_orders', JSON.stringify(this.orders));
     },
 
     loadOrders() {
-        const stored = localStorage.getItem('ko1_orders');
-        if (stored) {
-            this.orders = JSON.parse(stored);
-        }
+        const stored = localStorage.getItem('kassa_edu_orders');
+        if (stored) this.orders = JSON.parse(stored);
     },
 
-    getNextOrderNumber() {
-        if (this.orders.length === 0) return 1;
-        const lastOrder = this.orders[this.orders.length - 1];
-        return parseInt(lastOrder.number) + 1;
+    getNextOrderNumber(type) {
+        const typeOrders = this.orders.filter(o => o.type === type);
+        if (typeOrders.length === 0) return 1;
+        // Find max number logic could be better, but simple increment works for now
+        return typeOrders.length + 1;
     },
 
-    // Navigatsiya
-    showNewOrder() {
-        document.getElementById('newOrderSection').style.display = 'block';
-        document.getElementById('historySection').style.display = 'none';
-        this.updateActiveNav(0);
-    },
-
-    showHistory() {
-        document.getElementById('newOrderSection').style.display = 'none';
-        document.getElementById('historySection').style.display = 'block';
-        this.renderHistoryTable();
-        this.updateActiveNav(1);
-    },
-
-    updateActiveNav(index) {
-        document.querySelectorAll('.nav-btn').forEach((btn, i) => {
-            i === index ? btn.classList.add('active') : btn.classList.remove('active');
-        });
-    },
-
-    clearForm() {
-        document.getElementById('orderForm').reset();
-        document.getElementById('orderDate').valueAsDate = new Date();
-        document.getElementById('amountInWords').value = '';
-        this.updateReceiptPreview();
-    },
-
-    renderHistoryTable() {
+    renderHistory() {
         const tbody = document.getElementById('historyTableBody');
-        tbody.innerHTML = this.orders.map((order, i) => `
+        tbody.innerHTML = this.orders.map(o => `
             <tr>
-                <td>${order.number}</td>
-                <td>${order.date}</td>
-                <td>${order.receivedFrom}</td>
-                <td>${order.debit}</td>
-                <td>${order.credit}</td>
-                <td>${parseFloat(order.amount).toLocaleString()} so'm</td>
+                <td><span class="badge ${o.type}">${o.type === 'kirim' ? 'KO-1' : 'KO-2'}</span></td>
+                <td>${o.number}</td>
+                <td>${o.date}</td>
+                <td>${o.person}</td>
+                <td>${o.debit}</td>
+                <td>${o.credit}</td>
+                <td>${parseFloat(o.amount).toLocaleString()}</td>
                 <td>
-                    <button class="btn-primary" style="padding: 2px 8px; font-size: 12px;" onclick="app.loadOrder(${order.id})">👁️</button>
-                    <button class="btn-primary" style="background: #dc2626; padding: 2px 8px; font-size: 12px;" onclick="app.deleteOrder(${order.id})">🗑️</button>
+                    <button class="btn-sm btn-danger" onclick="app.deleteOrder(${o.id})">🗑️</button>
                 </td>
             </tr>
         `).join('');
     },
 
     deleteOrder(id) {
-        if (confirm('Rostdan ham o\'chirmoqchimisiz?')) {
+        if (confirm("O'chirilsinmi?")) {
             this.orders = this.orders.filter(o => o.id !== id);
             this.saveToStorage();
-            this.renderHistoryTable();
+            this.renderHistory();
         }
     },
 
-    loadOrder(id) {
-        const order = this.orders.find(o => o.id === id);
-        if (order) {
-            document.getElementById('orderNumber').value = order.number;
-            document.getElementById('orderDate').value = order.date;
-            document.getElementById('organizationName').value = order.organization;
-            document.getElementById('debitInput').value = order.debit;
-            document.getElementById('creditInput').value = order.credit;
-            document.getElementById('amount').value = order.amount;
-            document.getElementById('targetCode').value = order.targetCode;
-            document.getElementById('receivedFrom').value = order.receivedFrom;
-            document.getElementById('basis').value = order.basis;
-            document.getElementById('attachment').value = order.attachment;
-
-            // Trigger events
-            document.getElementById('amount').dispatchEvent(new Event('input'));
-            this.updateReceiptPreview();
-            this.showNewOrder();
-        }
+    clearForm(type) {
+        document.getElementById(type + 'Form').reset();
+        document.getElementById(type + 'AmountWords').value = '';
+        this.setDefaults(type); // Restore defaults like date and account 5010
+        if (type === 'kirim') this.updateReceiptPreview();
     },
 
-    // Yordamchi: Raqamni so'zga aylantirish (Soddalashtirilgan)
     convertNumberToWords(amount) {
-        // Bu yerda to'liq konvertatsiya logikasi bo'lishi kerak
-        // Hozirshunchaki "so'm" ni qo'shib qaytaramiz
-        // Haqiqiy loyihada maxsus kutubxona ishlatiladi
+        // Simplified converter
         return new Intl.NumberFormat('uz-UZ').format(amount) + " so'm";
     }
 };
 
-// Ilovani ishga tushirish
 document.addEventListener('DOMContentLoaded', () => app.init());
